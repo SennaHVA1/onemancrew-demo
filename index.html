@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#00b843">
+<title>ONEMANCREW | Eén man. Hele crew.</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#credits">Direct naar inhoud</a>
+
+<header class="top">
+  <a class="brand" href="#crew" aria-label="ONEMANCREW, naar boven"><span class="mark" data-mark></span><span class="word">ONEMANCREW</span></a>
+  <div class="pick" role="group" aria-label="Logo testen">
+    <a href="logos.html">Test het logo</a>
+    <button type="button" data-logo="a" aria-label="Logo 1 wordt play"></button>
+    <button type="button" data-logo="b" aria-label="Logo de lens"></button>
+    <button type="button" data-logo="c" aria-label="Logo het mannetje"></button>
+  </div>
+  <a class="btn" href="#klapper"><span class="long">Plan een kennismaking</span><span class="short" aria-hidden="true">Kennismaken</span></a>
+</header>
+
+<main>
+  <section id="crew" class="hero" data-clip="Crew" data-thumb="green">
+    <div class="stage">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+        <h1>Eén man.<br>Hele crew.</h1>
+        <p>Camera, regie, licht, geluid en drone. Jaimy maakt jouw bedrijfsvideo van idee tot montage.</p>
+      </div>
+      <div class="reel" id="reel">
+        <video src="assets/video/showreel.mp4" poster="assets/img/frame-reel.jpg" muted loop playsinline preload="auto" aria-label="Showreel van ONEMANCREW"></video>
+        <h2>Gemaakt door<br>één persoon.</h2>
+      </div>
+    </div>
+  </section>
+
+  <section id="credits" class="credits" data-clip="Aftiteling" data-thumb="assets/img/bts-05-480.webp">
+    <div class="credits-pic" aria-hidden="true">
+      <img src="assets/img/frame-studio.jpg" alt=""><img src="assets/img/bts-03-1080.webp" alt=""><img src="assets/img/bts-05-1440.webp" alt=""><img src="assets/img/bts-06-lg.webp" alt=""><img src="assets/img/bts-03-1440.webp" alt="" class="crop"><img src="assets/img/bts-04-lg.webp" alt=""><img src="assets/img/frame-reel.jpg" alt="">
+    </div>
+    <div class="credits-roll">
+      <h2>De aftiteling is snel gelezen.</h2>
+      <dl>
+        <div><dt>Concept</dt><dd>Jaimy van der Meer</dd></div>
+        <div><dt>Regie</dt><dd>Jaimy van der Meer</dd></div>
+        <div><dt>Camera</dt><dd>Jaimy van der Meer</dd></div>
+        <div><dt>Geluid</dt><dd>Jaimy van der Meer</dd></div>
+        <div><dt>Licht</dt><dd>Jaimy van der Meer</dd></div>
+        <div><dt>Drone</dt><dd>Jaimy van der Meer</dd></div>
+        <div><dt>Montage</dt><dd>Ook Jaimy</dd></div>
+      </dl>
+      <p>Je belt, mailt en filmt met dezelfde persoon. Vraagt een opdracht om extra handen, dan huurt Jaimy die gericht in en blijft hij jouw aanspreekpunt.</p>
+    </div>
+  </section>
+
+  <section id="diensten" class="services" data-clip="Diensten" data-thumb="assets/img/dienst-advertenties-poster-480.webp">
+    <h2>Drie soorten video, elk met één doel.</h2>
+    <div class="strips">
+      <article class="strip on" tabindex="0">
+        <video src="assets/video/dienst-werving.mp4" poster="assets/img/dienst-werving-poster-1200.webp" muted loop playsinline preload="none"></video>
+        <div><h3>Wervings&shy;video's</h3><p>Jouw echte mensen op de echte werkvloer, zonder acteurs. Kandidaten weten vooraf waar ze aan beginnen.</p></div>
+      </article>
+      <article class="strip" tabindex="0">
+        <video src="assets/video/dienst-instructie.mp4" poster="assets/img/dienst-instructie-poster-1200.webp" muted loop playsinline preload="none"></video>
+        <div><h3>Info en instructie</h3><p>Eén keer goed uitleggen. Daarna doet de video het werk bij elke nieuwe collega of klant.</p></div>
+      </article>
+      <article class="strip" tabindex="0">
+        <video src="assets/video/dienst-advertenties.mp4" poster="assets/img/dienst-advertenties-poster-1200.webp" muted loop playsinline preload="none"></video>
+        <div><h3>Recruitment ads</h3><p>Korte video's die opvallen op social, gemaakt voor mensen die nog niet aan het zoeken waren.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="montage" class="grade" data-clip="Montage" data-thumb="assets/img/dienst-werving-poster-480.webp">
+    <div class="grade-frame" id="grade">
+      <video src="assets/video/dienst-werving.mp4" poster="assets/img/dienst-werving-poster-1200.webp" muted loop playsinline preload="none"></video>
+      <div class="raw"></div>
+      <div class="final"><strong>Kom jij<br>ons team<br>versterken?</strong></div>
+      <input type="range" min="0" max="100" value="55" aria-label="Schuif tussen ruw beeld en eindresultaat">
+      <i class="wipe" aria-hidden="true"></i>
+    </div>
+    <div class="grade-copy">
+      <h2>Van ruw naar raak.</h2>
+      <p>Sleep over het beeld. Links zoals het van de camera komt, rechts met kleur, kader en titel. <small>Het ruwe beeld en de titel zijn nagebootst voor deze demo.</small></p>
+    </div>
+  </section>
+
+  <section id="werk" class="work" data-clip="Werk" data-thumb="assets/img/tess-poster-800.webp">
+    <h2>Werk dat blijft hangen.</h2>
+    <button class="case big" type="button" id="open-mileway">
+      <img src="assets/img/mileway-poster.jpg" alt="Presentator in een magazijn in de onboardingvideo van Mileway" loading="lazy">
+      <span><b>Mileway</b>Welkomstvideo voor nieuwe klanten. Speelt met geluid.</span>
+    </button>
+    <a class="case doc" href="https://youtu.be/fIsMEhKlXpw" target="_blank" rel="noopener">
+      <img src="assets/img/tess-poster-1200.webp" alt="Beeld uit de documentaire over Tess Willemse" loading="lazy">
+      <span><b>#TESSURVIVESEPSIS</b>Documentaire over het herstel van Tess Willemse na sepsis. Opent op YouTube.</span>
+    </a>
+  </section>
+
+  <section id="klapper" class="contact" data-clip="Klapper" data-thumb="stripes">
+    <h2>Klaar voor de opname?</h2>
+    <form class="slate" id="slate" novalidate>
+      <div class="stick" aria-hidden="true"></div>
+      <div class="stick under" aria-hidden="true"></div>
+      <div class="board">
+        <div class="f wide"><label for="f-bedrijf">Productie (jouw bedrijf)</label><input id="f-bedrijf" name="bedrijf" autocomplete="organization"></div>
+        <div class="f"><label for="f-naam">Regisseur (jouw naam)</label><input id="f-naam" name="naam" autocomplete="name" required aria-describedby="e-naam"><em id="e-naam" role="alert"></em></div>
+        <div class="f"><label for="f-mail">E-mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required aria-describedby="e-mail"><em id="e-mail" role="alert"></em></div>
+        <fieldset class="f wide"><legend>Type video</legend>
+          <label><input type="radio" name="type" value="Werving" checked><span>Werving</span></label>
+          <label><input type="radio" name="type" value="Instructie"><span>Instructie</span></label>
+          <label><input type="radio" name="type" value="Advertentie"><span>Advertentie</span></label>
+          <label><input type="radio" name="type" value="Weet ik nog niet"><span>Weet ik nog niet</span></label>
+        </fieldset>
+        <div class="f wide"><label for="f-tekst">Waar gaat het over?</label><textarea id="f-tekst" name="tekst" rows="2"></textarea></div>
+        <button class="btn" type="submit">Klap en verstuur</button>
+        <div class="done" id="done" tabindex="-1" role="status"></div>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p class="giant" id="giant" aria-hidden="true">ONEMANCREW</p>
+  <div>
+    <a href="mailto:contact@onemancrew.nl">contact@onemancrew.nl</a>
+    <a href="tel:+31624623857">+31 6 24623857</a>
+    <a href="https://www.instagram.com/onemancrew.nl" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.linkedin.com/company/onemancrew" target="_blank" rel="noopener">LinkedIn</a>
+    <span>Limmen, werkt in heel Nederland</span>
+  </div>
+</footer>
+
+<nav class="timeline" id="timeline" aria-label="Secties">
+  <output id="tc" aria-hidden="true">00:00:00</output>
+  <div class="track" id="track"><i class="head" id="head" aria-hidden="true"></i></div>
+</nav>
+
+<dialog id="player" aria-label="Onboardingvideo Mileway"><button type="button" class="btn" id="close-player">Sluiten</button><video controls playsinline preload="none" poster="assets/img/mileway-poster.jpg"></video></dialog>
+<canvas id="balls" aria-hidden="true"></canvas>
+<script src="dist/main.js"></script>
+</body>
+</html>
