@@ -37,9 +37,7 @@ export function createLogo(kind, env) {
 
   if (kind === 'a') {
     const mat = new THREE.MeshPhysicalMaterial({ color: 0xd9d6d0, roughness: .3, clearcoat: 1, clearcoatRoughness: .12, envMap: env, envMapIntensity: .75 });
-    add(onePlayGeometry(), mat).castShadow = false;
-    // De schaduw komt van een onzichtbare 1 die niet meedraait: ook als play blijft de schaduw een 1.
-    add(new THREE.ExtrudeGeometry(new THREE.Shape(oneOutline().map(p => new THREE.Vector2(...p))), { depth: .05, bevelEnabled: false }), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), group, 0, 0, -.3);
+    add(onePlayGeometry(), mat); // werpt zelf de schaduw, die draait dus mee
     portal = { type: 'poly', pts: playOutline().map(([z, y]) => new THREE.Vector3(FACE, y, z)), c: new THREE.Vector3(FACE, 0, PLAY_IN.z), e: new THREE.Vector3(FACE, PLAY_IN.r, PLAY_IN.z) };
     // In rust draait hij af en toe zelf naar play en terug. turn (scroll) en deze beweging lopen vloeiend in elkaar over.
     update = ({ t, turn = 0, px = 0, py = 0, drag = 0, face = 0, tease = true, free = false }) => {
