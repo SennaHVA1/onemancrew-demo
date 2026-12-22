@@ -63,8 +63,8 @@ export class ShadowStage {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.small = matchMedia('(max-width: 767px)').matches;
     r.setPixelRatio(Math.min(devicePixelRatio, this.small ? 1.5 : 1.75));
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-    const s = this.scene = new THREE.Scene(); s.background = new THREE.Color(0x00230d);
+    r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+    const s = this.scene = new THREE.Scene(); s.background = new THREE.Color(0x2a1206);
     this.camera = new THREE.PerspectiveCamera(32, 1, .1, 60);
     this.env = makeEnv(r);
 
@@ -73,10 +73,10 @@ export class ShadowStage {
     const pos = [], idx = [];
     prof.forEach((p, i) => { pos.push(-16, p.y, p.z, 16, p.y, p.z); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const wall = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x00c247, roughness: 1, side: THREE.DoubleSide })); wall.receiveShadow = true; s.add(wall);
+    const wall = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd07335, roughness: 1, toneMapped: false, side: THREE.DoubleSide })); wall.receiveShadow = true; s.add(wall);
 
-    s.add(new THREE.HemisphereLight(0xffffff, 0x00c247, .42));
-    const l = this.light = new THREE.SpotLight(0xfffbe8, 150, 0, .82, .6, 1.75);
+    s.add(new THREE.HemisphereLight(0xffffff, 0xd07335, .5));
+    const l = this.light = new THREE.SpotLight(0xffffff, 150, 0, .82, .6, 1.75);
     l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.camera.near = 1; l.shadow.camera.far = 22; l.shadow.bias = -.0006; l.shadow.normalBias = .02; l.shadow.radius = 3;
     s.add(l, l.target);
     this.crew = crew(); s.add(...this.crew.all);
@@ -85,7 +85,8 @@ export class ShadowStage {
   }
   setLogo(kind) {
     if (this.logo) { this.scene.remove(this.logo.group); this.logo.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
-    this.logo = createLogo(kind, this.env); this.scene.add(this.logo.group); this.logoT = performance.now();
+    this.logo = createLogo(kind, this.env); this.logo.group.traverse(o => o.material?.isMeshPhysicalMaterial && !o.material.userData.dim && (o.material.userData.dim = true, o.material.color.multiplyScalar(.52))); // de spot is fel, zo blijven de randen zichtbaar
+    this.scene.add(this.logo.group); this.logoT = performance.now();
   }
   resize() {
     const el = this.renderer.domElement, w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
@@ -96,26 +97,27 @@ export class ShadowStage {
   outline() {
     const { portal, inner } = this.logo, node = portal.node || inner; node.updateWorldMatrix(true, false);
     const px = v => { v = v.clone().applyMatrix4(node.matrixWorld).project(this.camera); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; };
-    if (portal.type === 'tri') return { type: 'tri', pts: portal.pts.map(px) };
-    const c = px(portal.c), e = px(portal.e); return { type: 'circle', c, r: Math.hypot(c[0] - e[0], c[1] - e[1]) };
+    const c = px(portal.c), e = px(portal.e); return { type: portal.type, c, r: Math.hypot(c[0] - e[0], c[1] - e[1]), pts: portal.type === 'poly' ? portal.pts.map(px) : null };
   }
   render(still = false) {
-    const now = performance.now(), t = still ? 6 : (now - this.t0) / 1000, p = this.p, ss = THREE.MathUtils.smoothstep, L = THREE.MathUtils.lerp;
+    const now = performance.now(), dt = Math.min(.05, (now - (this.prev || now)) / 1000); this.prev = now;
+    const follow = still ? 1 : 1 - Math.exp(-4.5 * dt); // zelfde snelheid op 60 en 240 Hz
+    const t = still ? 6 : (now - this.t0) / 1000, p = this.p, ss = THREE.MathUtils.smoothstep, L = THREE.MathUtils.lerp;
     // Zolang niemand beweegt, loopt de lamp zelf rustig heen en weer
     const auto = { x: still ? -.35 : Math.sin(t * .45 - .6) * .6, y: still ? .1 : Math.sin(t * .31) * .3 }, target = this.active ? this.mouse : auto;
-    this.lp.x += (target.x - this.lp.x) * (still ? 1 : .07); this.lp.y += (target.y - this.lp.y) * (still ? 1 : .07);
-    const tall = this.tall, turn = ss(p, .04, .36), spread = tall ? .5 : 1;
+    this.lp.x += (target.x - this.lp.x) * follow; this.lp.y += (target.y - this.lp.y) * follow;
+    const tall = this.tall, turn = THREE.MathUtils.smootherstep(p, .02, .38), spread = tall ? .5 : 1;
 
     this.camera.position.set(L(this.lp.x * .25, 0, turn), 1.95, tall ? 14.5 : 9.6); this.camera.lookAt(0, tall ? 1.55 : 1.95, -1);
     this.light.position.set(this.lp.x * 4.2 * (tall ? .5 : 1), 2.1 + this.lp.y * 1.5, tall ? 7 : 5.6);
     this.light.target.position.set(this.lp.x * -.6, 1.9, -3);
-    this.light.intensity = (tall ? 215 : 150) * (still ? 1 : ss(t, .1, .9));
+    this.light.intensity = (tall ? 190 : 132) * (still ? 1 : ss(t, .1, .9));
 
     const pop = still ? 1 : 1 - Math.pow(1 - Math.min(1, (now - this.logoT) / 900), 4);
     const lx = tall ? .1 : Math.min(1.75, this.camera.aspect * .95);
     this.logo.group.position.set(L(lx, 0, turn), L(1.12, 1.95, turn), .9);
     this.logo.group.scale.setScalar(1.12 * (.6 + .4 * pop));
-    this.logo.update({ t: (now - this.logoT) / 1000 + (still ? 6 : 0), turn, px: this.lp.x, py: this.lp.y, active: this.active, face: -lx / 8.7, tease: p < .02 && !still });
+    this.logo.update({ t: (now - this.logoT) / 1000 + (still ? 6 : 0), turn, px: this.lp.x, py: this.lp.y, active: this.active, face: -lx / 8.7, tease: !still, dt });
 
     // De crew stapt een voor een het licht in, en weer uit bij het scrollen
     const c = this.crew;

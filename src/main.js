@@ -18,7 +18,7 @@ let stage;
 function setLogo(k) {
   kind = k; $('[data-mark]').innerHTML = MARKS[k];
   $$('[data-logo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.logo === k));
-  $('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent(MARKS[k].replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" color="#00b843"').replace(/<g class="m-play">.*?<\/g>/, ''));
+  $('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent(MARKS[k].replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" color="#d07335"').replace(/<g class="m-play">.*?<\/g>/, ''));
   try { localStorage.setItem('omc-logo', k); } catch {}
   if (stage) { stage.setLogo(k); if (still) stage.render(true); }
 }
@@ -39,20 +39,21 @@ ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom bottom', on
 new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; heroOn ? play(reelV) : reelV.pause(); }).observe(hero);
 
 function clipFrom(p) {
-  const g = ease(.36, .74, p), W = innerWidth, H = stageEl.clientHeight;
+  const g = ease(.37, .74, p), W = innerWidth, H = stageEl.clientHeight;
   if (g <= 0) { reel.style.visibility = 'hidden'; return; }
   reel.style.visibility = 'visible';
-  if (g >= 1) { reel.style.clipPath = 'none'; return; }
-  const o = stage ? stage.outline() : { type: 'circle', c: [W / 2, H / 2], r: 1 }, far = Math.hypot(W, H), k = Math.pow(g, 2.4);
-  if (o.type === 'tri') {
-    const cx = (o.pts[0][0] + o.pts[1][0] + o.pts[2][0]) / 3, cy = (o.pts[0][1] + o.pts[2][1]) / 2, size = Math.abs(o.pts[1][0] - cx), s = 1.01 + k * (far * 2.1 / size);
-    reel.style.clipPath = `polygon(${o.pts.map(([x, y]) => `${cx + (x - cx) * s + (W / 2 - cx) * k}px ${cy + (y - cy) * s}px`).join(',')})`;
-  } else reel.style.clipPath = `circle(${o.r + k * far * .62}px at ${o.c[0] + (W / 2 - o.c[0]) * k}px ${o.c[1] + (H / 2 - o.c[1]) * k}px)`;
+  if (g >= 1) { reel.style.clipPath = 'none'; reel.style.opacity = 1; return; }
+  // Zoomt met een vaste factor per stap, dat voelt gelijkmatiger dan een vaste stap in pixels
+  const o = stage ? stage.outline() : { type: 'circle', c: [W / 2, H / 2], r: 1 }, s = Math.pow(Math.hypot(W, H) * .53 / o.r, g), mx = (W / 2 - o.c[0]) * g, my = (H / 2 - o.c[1]) * g;
+  reel.style.opacity = Math.min(1, g * 14);
+  reel.style.clipPath = o.type === 'poly'
+    ? `polygon(${o.pts.map(([x, y]) => `${(o.c[0] + (x - o.c[0]) * s + mx).toFixed(1)}px ${(o.c[1] + (y - o.c[1]) * s + my).toFixed(1)}px`).join(',')})`
+    : `circle(${o.r * s}px at ${o.c[0] + mx}px ${o.c[1] + my}px)`;
 }
 if (still) stage?.render(true);
-else gsap.ticker.add(() => {
+else gsap.ticker.add((_, ms) => {
   if (!heroOn) return;
-  shownP += (heroP - shownP) * .16; if (Math.abs(heroP - shownP) < .0004) shownP = heroP;
+  shownP += (heroP - shownP) * (1 - Math.exp(-Math.min(ms, 50) / 110)); if (Math.abs(heroP - shownP) < .0004) shownP = heroP;
   const out = ease(.03, .2, shownP);
   copy.style.opacity = 1 - out; copy.style.transform = `translateX(${-out * 12}vw)`; stageEl.style.setProperty('--shade', 1 - out);
   if (stage && shownP < .75) { stage.p = shownP; stage.render(); }
@@ -180,4 +181,4 @@ function lebron() {
 let typed = '', taps = 0;
 addEventListener('keydown', e => { if (e.target.matches?.('input,textarea') || e.key.length > 1) return; typed = (typed + e.key.toLowerCase()).slice(-6); if (typed === 'lebron') lebron(); });
 $('#giant').addEventListener('click', () => { if (++taps % 3 === 0) lebron(); });
-window.__omc = { stage, defs, go, lebron };
+window.__omc = { stage, set p(v) { heroP = shownP = v; }, defs, go, lebron };
