@@ -84,6 +84,7 @@ export class ShadowStage {
     this.setLogo(kind); this.resize();
   }
   setLogo(kind) {
+    this.kind = kind;
     if (this.logo) { this.scene.remove(this.logo.group); this.logo.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
     this.logo = createLogo(kind, this.env); this.logo.group.traverse(o => o.material?.isMeshPhysicalMaterial && !o.material.userData.dim && (o.material.userData.dim = true, o.material.color.multiplyScalar(.52))); // de spot is fel, zo blijven de randen zichtbaar
     this.scene.add(this.logo.group); this.logoT = performance.now();
@@ -106,7 +107,7 @@ export class ShadowStage {
     // Zolang niemand beweegt, loopt de lamp zelf rustig heen en weer
     const auto = { x: still ? -.35 : Math.sin(t * .45 - .6) * .6, y: still ? .1 : Math.sin(t * .31) * .3 }, target = this.active ? this.mouse : auto;
     this.lp.x += (target.x - this.lp.x) * follow; this.lp.y += (target.y - this.lp.y) * follow;
-    const tall = this.tall, turn = THREE.MathUtils.smootherstep(p, .02, .38), spread = tall ? .5 : 1;
+    const kind = this.kind, tall = this.tall, turn = THREE.MathUtils.smootherstep(p, .02, .38), spread = tall ? .5 : 1;
 
     this.camera.position.set(L(this.lp.x * .25, 0, turn), 1.95, tall ? 14.5 : 9.6); this.camera.lookAt(0, tall ? 1.55 : 1.95, -1);
     this.light.position.set(this.lp.x * 4.2 * (tall ? .5 : 1), 2.1 + this.lp.y * 1.5, tall ? 7 : 5.6);
@@ -115,9 +116,9 @@ export class ShadowStage {
 
     const pop = still ? 1 : 1 - Math.pow(1 - Math.min(1, (now - this.logoT) / 900), 4);
     const lx = tall ? .1 : Math.min(1.75, this.camera.aspect * .95);
-    this.logo.group.position.set(L(lx, 0, turn), L(1.12, 1.95, turn), .9);
+    this.logo.group.position.set(L(lx, 0, turn), L(1.16, 1.95, turn), kind === "a" ? .1 : .9);
     this.logo.group.scale.setScalar(1.12 * (.6 + .4 * pop));
-    this.logo.update({ t: (now - this.logoT) / 1000 + (still ? 6 : 0), turn, px: this.lp.x, py: this.lp.y, active: this.active, face: -lx / 8.7, tease: !still, dt });
+    this.logo.update({ t: (now - this.logoT) / 1000 + (still ? 6 : 0), turn, px: this.lp.x, py: this.lp.y, active: this.active, face: -lx / 9.4, tease: !still, dt });
 
     // De crew stapt een voor een het licht in, en weer uit bij het scrollen
     const c = this.crew;

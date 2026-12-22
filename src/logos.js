@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { ONE, OnePlayGeometry, PLAY_IN, svgPath, smoother } from './one-play.js';
+import { ONE, FACE, PLAY_IN, onePlayGeometry, oneOutline, playOutline, svgPath, smoother } from './one-play.js';
 export const NAMES = { a: '1 wordt play', b: 'De lens', c: 'Het mannetje' };
 
 // Platte versies, zelfde vormen
 const oneHole = 'M' + ONE.map(([x, y]) => `${(51 + x * 24).toFixed(1)} ${(50 - y * 25).toFixed(1)}`).join('L') + 'Z';
 export const MARKS = {
-  a: `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="m-one"><path fill="currentColor" d="${svgPath(0)}"/></g><g class="m-play"><path fill="currentColor" d="${svgPath(1, -1)}"/></g></svg>`,
+  a: `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="m-one"><path fill="currentColor" d="${svgPath(oneOutline())}"/></g><g class="m-play"><path fill="currentColor" d="${svgPath(playOutline().map(([z, y]) => [-z, y]))}"/></g></svg>`,
   b: `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M50 3a47 47 0 1 0 0 94a47 47 0 1 0 0-94ZM50 11a39 39 0 1 1 0 78a39 39 0 1 1 0-78Z"/><path fill="currentColor" fill-rule="evenodd" d="M50 16a34 34 0 1 0 0 68a34 34 0 1 0 0-68Z${oneHole}"/></svg>`,
   c: `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><circle cx="47" cy="13" r="10"/><circle cx="68" cy="11" r="8"/><rect x="36" y="23" width="42" height="26"/><polygon points="33,29 33,43 14,51 14,21"/><rect x="45" y="52" width="24" height="33"/><rect x="31" y="85" width="52" height="11"/></g></svg>`
 };
@@ -36,16 +36,17 @@ export function createLogo(kind, env) {
   let update = () => {}, portal;
 
   if (kind === 'a') {
-    const geo = new OnePlayGeometry(), mat = new THREE.MeshPhysicalMaterial({ color: 0xd9d6d0, roughness: .3, clearcoat: 1, clearcoatRoughness: .12, envMap: env, envMapIntensity: .75 });
-    add(geo, mat).castShadow = false;
+    const mat = new THREE.MeshPhysicalMaterial({ color: 0xd9d6d0, roughness: .3, clearcoat: 1, clearcoatRoughness: .12, envMap: env, envMapIntensity: .75 });
+    add(onePlayGeometry(), mat).castShadow = false;
     // De schaduw komt van een onzichtbare 1 die niet meedraait: ook als play blijft de schaduw een 1.
-    add(new OnePlayGeometry(), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), group, 0, 0, -.3);
-    portal = { type: 'poly', get pts() { return geo.points.map(([x, y]) => new THREE.Vector3(x, y, -geo.h)); }, c: new THREE.Vector3(PLAY_IN.x, 0, -.25), e: new THREE.Vector3(PLAY_IN.x, PLAY_IN.r, -.25) };
+    add(new THREE.ExtrudeGeometry(new THREE.Shape(oneOutline().map(p => new THREE.Vector2(...p))), { depth: .05, bevelEnabled: false }), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), group, 0, 0, -.3);
+    portal = { type: 'poly', pts: playOutline().map(([z, y]) => new THREE.Vector3(FACE, y, z)), c: new THREE.Vector3(FACE, 0, PLAY_IN.z), e: new THREE.Vector3(FACE, PLAY_IN.r, PLAY_IN.z) };
     // In rust draait hij af en toe zelf naar play en terug. turn (scroll) en deze beweging lopen vloeiend in elkaar over.
-    update = ({ t, turn = 0, px = 0, py = 0, drag = 0, face = 0, tease = true }) => {
-      const c = t % 9, k = tease ? smoother((c - 3) / 1.7) - smoother((c - 6.4) / 1.7) : 0, q = turn + (1 - turn) * k, sway = (1 - turn) * (px * .3 + Math.sin(t * .7) * .1 - .22 * (1 - k) + .22 * k);
-      const a = drag + q * Math.PI + sway;
-      geo.angle(a); inner.rotation.set((1 - turn) * -py * .1, a + face * (1 - turn), 0);
+    update = ({ t, turn = 0, px = 0, py = 0, drag = 0, face = 0, tease = true, free = false }) => {
+      const c = t % 9, k = tease ? smoother((c - 3) / 1.7) - smoother((c - 6.4) / 1.7) : 0, q = turn + (1 - turn) * k, sway = (1 - turn) * (px * .22 + Math.sin(t * .7) * .07 - .26 * (1 - k) + .08 * k);
+      // Een kwartslag: van het vlak met de 1 naar het vlak met de play
+      const a = free ? drag : drag - q * Math.PI / 2 + sway; // free: precies de hoek die je sleept
+      inner.rotation.set(free ? 0 : (1 - turn) * -py * .1, a + face * (1 - turn), 0); return a;
     };
   }
 
